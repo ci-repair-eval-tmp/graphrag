@@ -29,6 +29,19 @@ WELL_KNOWN_AZURITE_CONNECTION_STRING = "DefaultEndpointsProtocol=http;AccountNam
 
 KNOWN_WARNINGS = [NO_COMMUNITY_RECORDS_WARNING]
 
+# The smoke tests call live Azure OpenAI endpoints. These credentials are
+# supplied by CI and are not available to pull requests from forks.
+SMOKE_TEST_REQUIRED_ENV_VARS = ("GRAPHRAG_API_KEY", "GRAPHRAG_API_BASE")
+
+
+def _missing_smoke_test_env_vars() -> list[str]:
+    """Return the required smoke-test environment variables that are unset."""
+    return [
+        name
+        for name in SMOKE_TEST_REQUIRED_ENV_VARS
+        if not os.environ.get(name, "").strip()
+    ]
+
 
 def _load_fixtures():
     """Load all fixtures from the tests/data folder."""
@@ -238,6 +251,13 @@ class TestIndexer:
         workflow_config: dict[str, dict[str, Any]],
         query_config: list[dict[str, str]],
     ):
+        missing_env_vars = _missing_smoke_test_env_vars()
+        if missing_env_vars:
+            pytest.skip(
+                "Smoke tests require live Azure OpenAI credentials. "
+                f"Missing environment variables: {', '.join(missing_env_vars)}."
+            )
+
         if workflow_config.get("skip"):
             print(f"skipping smoke test {input_path})")
             return

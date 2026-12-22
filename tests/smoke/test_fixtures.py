@@ -4,6 +4,7 @@ import asyncio
 import json
 import logging
 import os
+import re
 import shutil
 import subprocess
 from collections.abc import Callable
@@ -28,6 +29,23 @@ gh_pages = os.environ.get("GH_PAGES") is not None
 WELL_KNOWN_AZURITE_CONNECTION_STRING = "DefaultEndpointsProtocol=http;AccountName=devstoreaccount1;AccountKey=Eby8vdM02xNOcqFlqUwJPLlmEtlCDXJ1OUzFT50uSRZ6IFsuFq2UVErCz4I6tq/K1SZFPTOtr/KBHBeksoGMGw==;BlobEndpoint=http://127.0.0.1:10000/devstoreaccount1"
 
 KNOWN_WARNINGS = [NO_COMMUNITY_RECORDS_WARNING]
+
+_ENV_VAR_PATTERN = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)\}")
+
+
+def _missing_environment_variables(root: Path) -> list[str]:
+    """Return the environment variables required by a fixture that are not set."""
+    for config_name in ("settings.yml", "settings.yaml", "settings.json"):
+        config_path = root / config_name
+        if config_path.is_file():
+            config_text = config_path.read_text(encoding="utf-8")
+            required_variables = set(_ENV_VAR_PATTERN.findall(config_text))
+            return sorted(
+                variable
+                for variable in required_variables
+                if not os.environ.get(variable)
+            )
+    return []
 
 
 def _load_fixtures():
@@ -224,8 +242,10 @@ class TestIndexer:
             **os.environ,
             "BLOB_STORAGE_CONNECTION_STRING": WELL_KNOWN_AZURITE_CONNECTION_STRING,
             "LOCAL_BLOB_STORAGE_CONNECTION_STRING": WELL_KNOWN_AZURITE_CONNECTION_STRING,
-            "AZURE_AI_SEARCH_URL_ENDPOINT": os.getenv("AZURE_AI_SEARCH_URL_ENDPOINT"),
-            "AZURE_AI_SEARCH_API_KEY": os.getenv("AZURE_AI_SEARCH_API_KEY"),
+            "AZURE_AI_SEARCH_URL_ENDPOINT": os.getenv(
+                "AZURE_AI_SEARCH_URL_ENDPOINT", ""
+            ),
+            "AZURE_AI_SEARCH_API_KEY": os.getenv("AZURE_AI_SEARCH_API_KEY", ""),
         },
         clear=True,
     )
@@ -244,6 +264,13 @@ class TestIndexer:
 
         azure = workflow_config.get("azure")
         root = Path(input_path)
+        missing_environment_variables = _missing_environment_variables(root)
+        if missing_environment_variables:
+            pytest.skip(
+                "Skipping smoke test because required environment variables are not "
+                f"set: {', '.join(missing_environment_variables)}"
+            )
+
         dispose = None
         if azure is not None:
             dispose = asyncio.run(prepare_azurite_data(input_path, azure))

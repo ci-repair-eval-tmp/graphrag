@@ -61,4 +61,7 @@ docsite/
 
 # Root build assets
 packages/*/README.md
+# The graphrag package README is committed so clean checkouts can be installed/built;
+# the copy step still refreshes it from the root README before packaging.
+!packages/graphrag/README.md
 packages/*/LICENSE

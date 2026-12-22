@@ -242,6 +242,11 @@ class TestIndexer:
             print(f"skipping smoke test {input_path})")
             return
 
+        if not os.getenv("GRAPHRAG_API_KEY") or not os.getenv("GRAPHRAG_API_BASE"):
+            pytest.skip(
+                "GRAPHRAG_API_KEY and GRAPHRAG_API_BASE are required to run smoke tests"
+            )
+
         azure = workflow_config.get("azure")
         root = Path(input_path)
         dispose = None

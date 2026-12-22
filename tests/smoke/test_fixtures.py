@@ -222,6 +222,7 @@ class TestIndexer:
         os.environ,
         {
             **os.environ,
+            "API_KEY": os.getenv("API_KEY", "dummy"),
             "BLOB_STORAGE_CONNECTION_STRING": WELL_KNOWN_AZURITE_CONNECTION_STRING,
             "LOCAL_BLOB_STORAGE_CONNECTION_STRING": WELL_KNOWN_AZURITE_CONNECTION_STRING,
             "AZURE_AI_SEARCH_URL_ENDPOINT": os.getenv("AZURE_AI_SEARCH_URL_ENDPOINT"),

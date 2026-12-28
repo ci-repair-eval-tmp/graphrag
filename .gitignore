@@ -62,3 +62,5 @@ docsite/
 # Root build assets
 packages/*/README.md
 packages/*/LICENSE
+# The graphrag package README is versioned so clean checkouts can build metadata.
+!packages/graphrag/README.md

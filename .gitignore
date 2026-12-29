@@ -60,5 +60,5 @@ docsite/
 .ipynb_checkpoints/
 
 # Root build assets
-packages/*/README.md
-packages/*/LICENSE
+# Package-local copies are tracked so editable installs and source distributions
+# work from a clean checkout; scripts/copy_build_assets.py keeps them in sync.

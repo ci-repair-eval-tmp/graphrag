@@ -6,7 +6,7 @@ from pathlib import Path
 import nbformat
 import pytest
 
-NOTEBOOKS_PATH = Path("examples_notebooks")
+NOTEBOOKS_PATH = Path("docs/examples_notebooks")
 EXCLUDED_PATH = NOTEBOOKS_PATH / "community_contrib"
 
 notebooks_list = [
